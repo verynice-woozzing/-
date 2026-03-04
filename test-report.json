@@ -1,0 +1,22 @@
+{
+  "skyInfo": {
+    "skyExists": true,
+    "skyColor": "rgb(81, 95, 128)",
+    "skyColorHex": "#99a4bc",
+    "currentWave": null,
+    "gameState": "game object exists"
+  },
+  "errors": [],
+  "failedRequests": [
+    {
+      "url": "http://localhost:8080/favicon.ico",
+      "status": 404
+    },
+    {
+      "url": "http://localhost:8080/favicon.ico",
+      "status": 404
+    }
+  ],
+  "timestamp": "2026-03-02T05:55:22.734Z",
+  "consoleMessages": []
+}

@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>감염된 도시 — FPS 좀비 서바이벌</title>
+  <link rel="stylesheet" href="css/style.css">
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.161.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.161.0/examples/jsm/"
+    }
+  }
+  </script>
+</head>
+<body>
+
+  <!-- ===== 시작 화면 ===== -->
+  <div id="start-screen">
+    <div class="title-wrap">
+      <div class="title-badge">ZOMBIE SURVIVAL</div>
+      <h1 class="game-title">감염된 도시</h1>
+      <p class="game-sub">INFECTED CITY</p>
+    </div>
+
+    <!-- 플레이어 이름 입력 -->
+    <div class="name-row">
+      <label class="name-label" for="player-name-input">플레이어 ID</label>
+      <input id="player-name-input" class="name-input" type="text"
+             maxlength="16" placeholder="이름을 입력하세요" autocomplete="off" spellcheck="false" />
+    </div>
+
+    <!-- 맵 선택 -->
+    <div class="map-section">
+      <h2 class="panel-heading" style="text-align:center;margin-bottom:10px;">맵 선택</h2>
+      <div class="map-grid" id="map-grid">
+        <button class="map-card active" data-map="city">
+          <div class="map-thumb" style="background:linear-gradient(180deg,#87ceeb 50%,#8b5e3c 50%)">
+            <div class="map-thumb-building" style="left:20%;background:#9aa0a8;width:18%;height:55%"></div>
+            <div class="map-thumb-building" style="left:45%;background:#a8adb5;width:14%;height:70%"></div>
+            <div class="map-thumb-building" style="left:65%;background:#9096a0;width:20%;height:45%"></div>
+          </div>
+          <div class="map-info">
+            <span class="map-name">감염된 도시</span>
+            <span class="map-desc">회색 건물 · 파란 하늘</span>
+          </div>
+        </button>
+        <button class="map-card" data-map="desert">
+          <div class="map-thumb" style="background:linear-gradient(180deg,#e8a84a 50%,#c4924a 50%)">
+            <div class="map-thumb-building" style="left:20%;background:#c8a06a;width:18%;height:50%"></div>
+            <div class="map-thumb-building" style="left:45%;background:#d4a870;width:14%;height:65%"></div>
+            <div class="map-thumb-building" style="left:65%;background:#ba9060;width:20%;height:40%"></div>
+          </div>
+          <div class="map-info">
+            <span class="map-name">사막 폐허</span>
+            <span class="map-desc">모래 바람 · 주황 하늘</span>
+          </div>
+        </button>
+        <button class="map-card" data-map="nuclear">
+          <div class="map-thumb" style="background:linear-gradient(180deg,#8a9a7a 50%,#c8cec0 50%)">
+            <div class="map-thumb-building" style="left:20%;background:#5a6050;width:18%;height:55%"></div>
+            <div class="map-thumb-building" style="left:45%;background:#4a5040;width:14%;height:68%"></div>
+            <div class="map-thumb-building" style="left:65%;background:#606858;width:20%;height:42%"></div>
+          </div>
+          <div class="map-info">
+            <span class="map-name">핵 겨울</span>
+            <span class="map-desc">눈 덮인 폐허 · 잿빛 하늘</span>
+          </div>
+        </button>
+        <button class="map-card" data-map="hell">
+          <div class="map-thumb" style="background:linear-gradient(180deg,#8a1010 50%,#2a1010 50%)">
+            <div class="map-thumb-building" style="left:20%;background:#5a1a0a;width:18%;height:55%"></div>
+            <div class="map-thumb-building" style="left:45%;background:#6a2010;width:14%;height:72%"></div>
+            <div class="map-thumb-building" style="left:65%;background:#4a1808;width:20%;height:44%"></div>
+          </div>
+          <div class="map-info">
+            <span class="map-name">지옥문</span>
+            <span class="map-desc">용암 균열 · 핏빛 하늘</span>
+          </div>
+        </button>
+        <button class="map-card" data-map="ikea">
+          <div class="map-thumb" style="background:linear-gradient(180deg,#004f93 60%,#8a8a8a 60%)">
+            <div class="map-thumb-building" style="left:10%;background:#ffcc00;width:80%;height:12%;bottom:40%"></div>
+            <div class="map-thumb-building" style="left:15%;background:#ffffff;width:20%;height:30%;bottom:40%"></div>
+            <div class="map-thumb-building" style="left:45%;background:#e0e0e0;width:25%;height:22%;bottom:40%"></div>
+            <div class="map-thumb-building" style="left:65%;background:#cccccc;width:18%;height:35%;bottom:40%"></div>
+          </div>
+          <div class="map-info">
+            <span class="map-name">🛋 IKEA</span>
+            <span class="map-desc">초대형 가구점 · 좀비 +10</span>
+          </div>
+        </button>
+      </div>
+    </div>
+
+    <div class="panel-row">
+      <!-- 스킨 선택 -->
+      <div class="panel">
+        <h2 class="panel-heading">스킨 선택</h2>
+        <div class="skin-grid" id="skin-grid">
+          <div class="skin-item active" data-skin="default">
+            <div class="skin-swatch" style="background:#c8a882"></div>
+            <span>기본</span>
+          </div>
+          <div class="skin-item" data-skin="black">
+            <div class="skin-swatch" style="background:#2c2c2c"></div>
+            <span>검정</span>
+          </div>
+          <div class="skin-item" data-skin="camo">
+            <div class="skin-swatch skin-camo"></div>
+            <span>카모</span>
+          </div>
+          <div class="skin-item" data-skin="red">
+            <div class="skin-swatch" style="background:#8b1a1a"></div>
+            <span>레드</span>
+          </div>
+          <div class="skin-item" data-skin="gold">
+            <div class="skin-swatch" style="background:#b8860b"></div>
+            <span>골드</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 난이도 선택 -->
+      <div class="panel">
+        <h2 class="panel-heading">난이도</h2>
+        <div class="diff-grid" id="diff-grid">
+          <button class="diff-btn" data-diff="easy">
+            <span class="diff-name easy-col">쉬움</span>
+            <span class="diff-desc">입문자용</span>
+          </button>
+          <button class="diff-btn active" data-diff="normal">
+            <span class="diff-name normal-col">보통</span>
+            <span class="diff-desc">표준 경험</span>
+          </button>
+          <button class="diff-btn" data-diff="hard">
+            <span class="diff-name hard-col">어려움</span>
+            <span class="diff-desc">고급자용</span>
+          </button>
+          <button class="diff-btn" data-diff="nightmare">
+            <span class="diff-name nightmare-col">나이트메어</span>
+            <span class="diff-desc">극한의 도전</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <button id="start-btn" class="start-btn">게임 시작</button>
+
+    <div class="controls-hint">
+      <span>WASD / ↑↓←→ 이동</span>
+      <span class="sep">|</span>
+      <span>Shift+W 달리기</span>
+      <span class="sep">|</span>
+      <span>C 웅크리기</span>
+      <span class="sep">|</span>
+      <span>마우스 조준</span>
+      <span class="sep">|</span>
+      <span>클릭 발사</span>
+      <span class="sep">|</span>
+      <span>우클릭 줌</span>
+      <span class="sep">|</span>
+      <span>1~9 무기 전환</span>
+      <span class="sep">|</span>
+      <span>스크롤 무기 순환</span>
+      <span class="sep">|</span>
+      <span>R 재장전</span>
+      <span class="sep">|</span>
+      <span>ESC 일시정지</span>
+    </div>
+  </div>
+
+  <!-- ===== HUD (게임 중) ===== -->
+  <div id="hud" class="hidden">
+    <!-- 상단 정보 -->
+    <div id="hud-top">
+      <div class="hud-block">
+        <div class="hud-label">웨이브</div>
+        <div class="hud-val" id="hud-wave">1</div>
+      </div>
+      <div class="hud-block center-block">
+        <div class="hud-label">레벨 <span id="hud-level">1</span></div>
+        <div id="xp-track"><div id="xp-fill"></div></div>
+        <div class="hud-label xp-label"><span id="xp-cur">0</span> / <span id="xp-max">100</span> XP</div>
+      </div>
+      <div class="hud-block">
+        <div class="hud-label">남은 좀비</div>
+        <div class="hud-val" id="hud-zombies">0</div>
+      </div>
+    </div>
+
+    <!-- 크로스헤어 -->
+    <div id="crosshair">
+      <div class="ch-h"></div>
+      <div class="ch-v"></div>
+      <div class="ch-dot"></div>
+    </div>
+
+    <!-- 하단 HUD -->
+    <div id="hud-bottom">
+      <div id="hp-section">
+        <div class="hud-label">체력</div>
+        <div id="hp-track"><div id="hp-fill"></div></div>
+        <div id="hp-text">100 / 100</div>
+      </div>
+      <div id="weapon-section">
+        <div id="weapon-name">Glock 17</div>
+        <div id="ammo-display">
+          <span id="ammo-cur">17</span>
+          <span class="ammo-slash">/</span>
+          <span id="ammo-res">85</span>
+        </div>
+        <div id="reload-indicator" class="hidden">재장전 중...</div>
+      </div>
+    </div>
+
+    <!-- 미니맵 (좌상단) -->
+    <div id="minimap-wrap">
+      <canvas id="minimap-canvas" width="80" height="80"></canvas>
+      <div id="minimap-label">MINIMAP</div>
+    </div>
+
+    <!-- 스테이지 정보 (좌하단) -->
+    <div id="stage-info">
+      <span class="hud-label">스테이지</span>
+      <span id="hud-stage">1</span>
+    </div>
+
+    <!-- 처치 수 (우하단) -->
+    <div id="kill-info">
+      <span class="hud-label">처치</span>
+      <span id="hud-kills">0</span>
+    </div>
+  </div>
+
+  <!-- ===== 웨이브 클리어 배너 ===== -->
+  <div id="wave-banner" class="overlay-banner hidden">
+    <div class="banner-inner">
+      <div class="banner-title">웨이브 클리어!</div>
+      <div id="banner-xp" class="banner-sub">+500 XP</div>
+      <div id="banner-next" class="banner-next">다음 웨이브: <span id="banner-cd">5</span>초</div>
+    </div>
+  </div>
+
+  <!-- ===== 레벨업 배너 ===== -->
+  <div id="levelup-banner" class="overlay-banner hidden">
+    <div class="banner-inner levelup">
+      <div class="banner-title gold">레벨 업!</div>
+      <div id="levelup-num" class="banner-sub">레벨 2</div>
+      <div id="unlock-text" class="banner-unlock"></div>
+    </div>
+  </div>
+
+  <!-- ===== 포인터 락 해제 오버레이 ===== -->
+  <div id="lock-overlay" class="hidden">
+    <div class="lock-box">
+      <p class="lock-title">클릭해서 게임 재개</p>
+      <p class="lock-hint">ESC: 일시정지</p>
+    </div>
+  </div>
+
+  <!-- ===== 일시정지 화면 ===== -->
+  <div id="pause-screen" class="hidden">
+    <div class="menu-box">
+      <h2>일시정지</h2>
+      <button id="resume-btn" class="menu-btn">게임 재개</button>
+      <button id="quit-btn" class="menu-btn secondary">메인 메뉴</button>
+    </div>
+  </div>
+
+  <!-- ===== 게임 오버 화면 ===== -->
+  <div id="gameover-screen" class="hidden">
+    <div class="gameover-wrap">
+
+      <!-- 좌: 이번 결과 -->
+      <div class="gameover-result">
+        <h1 class="gameover-title">게임 오버</h1>
+
+        <div id="go-player-name" class="go-player-name">—</div>
+        <div id="go-score-display" class="go-score-display">0</div>
+        <div class="go-score-label">SCORE</div>
+
+        <div class="stats-grid">
+          <div class="stat-item">
+            <span class="stat-label">레벨</span>
+            <span class="stat-val" id="go-level">1</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-label">웨이브</span>
+            <span class="stat-val" id="go-wave">0</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-label">처치</span>
+            <span class="stat-val" id="go-kills">0</span>
+          </div>
+        </div>
+
+        <div id="go-rank-badge" class="go-rank-badge hidden">🏆 <span id="go-rank-num">1</span>위 기록!</div>
+
+        <button id="retry-btn" class="menu-btn">다시 하기</button>
+        <button id="gomenu-btn" class="menu-btn secondary">메인 메뉴</button>
+      </div>
+
+      <!-- 우: 스코어보드 -->
+      <div class="scoreboard-panel">
+        <div class="sb-title">🏅 스코어보드</div>
+        <div class="sb-header">
+          <span class="sb-col-rank">순위</span>
+          <span class="sb-col-name">플레이어</span>
+          <span class="sb-col-score">점수</span>
+          <span class="sb-col-info">웨이브 / 처치</span>
+        </div>
+        <div id="scoreboard-list" class="sb-list">
+          <!-- JS로 동적 생성 -->
+        </div>
+        <button id="clear-scores-btn" class="menu-btn secondary sb-clear-btn">기록 초기화</button>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ===== 무기 해금 토스트 ===== -->
+  <div id="unlock-toast" class="hidden">
+    <div class="toast-icon">🔓</div>
+    <div class="toast-text">
+      <div class="toast-title">새 무기 해금!</div>
+      <div id="toast-gun-name">Mauser C96</div>
+    </div>
+  </div>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
